@@ -18,6 +18,7 @@
   "homepage": "https://github.com/AlainDanp/Qualit-logiciel-1.0#readme",
   "devDependencies": {
     "@playwright/test": "^1.63.0",
-    "@types/node": "^26.6.1"
+    "@types/node": "^26.6.1",
+    "dotenv": "^18.0.10"
   }
 }

@@ -1,4 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
+import path from 'path';
+
+/* En local, les identifiants sont lus dans .env (ignore par git).
+   En CI, ils viennent des secrets GitHub (voir .github/workflows/playwright.yml). */
+dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 /**
  * Site sous test.
@@ -8,7 +14,7 @@ import { defineConfig, devices } from '@playwright/test';
  *   BASE_URL=https://mon-site/ npx playwright test
  * Les tests appellent page.goto('...') avec un chemin relatif.
  */
-const BASE_URL_PAR_DEFAUT = 'https://demo.playwright.dev/todomvc/';
+const BASE_URL_PAR_DEFAUT = 'https://www.saucedemo.com/';
 const BASE_URL = process.env.BASE_URL ?? BASE_URL_PAR_DEFAUT;
 
 export default defineConfig({
@@ -26,6 +32,8 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
+    /* SauceDemo marque ses elements avec data-test : getByTestId('...') les cible */
+    testIdAttribute: 'data-test',
     /* Trace enregistree a la premiere relance, consultable dans le rapport */
     trace: 'on-first-retry',
   },

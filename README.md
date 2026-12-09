@@ -130,10 +130,16 @@ L'inscription d'un client avec un identifiant unique est refusée (« This usern
 et le service de prêt renvoie « An internal error has occurred and has been logged ».
 Ils seront réactivés dès que le site sera rétabli, en retirant la ligne `test.skip`.
 
+En attendant, la suite tourne sur SauceDemo (https://www.saucedemo.com/) : `tests/connexion.spec.ts` et `tests/panier.spec.ts`.
+
 ## Lancer la suite
 
 ```bash
 npm ci
 npx playwright install chromium
+cp .env.example .env        # puis renseigner USER_NAME et USER_PASSWORD
 npx playwright test --project=chromium
 ```
+
+Les identifiants ne sont jamais dans le dépôt : en local ils sont lus dans `.env` (ignoré par git),
+en CI ils viennent des secrets GitHub `USER_NAME` et `USER_PASSWORD`.
