@@ -1,76 +1,38 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
+ * Site sous test.
+ *
+ * Pour changer de site : modifier uniquement BASE_URL_PAR_DEFAUT ci-dessous,
+ * ou passer une variable d'environnement sans toucher au code :
+ *   BASE_URL=https://mon-site/ npx playwright test
+ * Les tests appellent page.goto('...') avec un chemin relatif.
  */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
+const BASE_URL_PAR_DEFAUT = 'https://demo.playwright.dev/todomvc/';
+const BASE_URL = process.env.BASE_URL ?? BASE_URL_PAR_DEFAUT;
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
 export default defineConfig({
   testDir: './tests',
 
-  /* Run tests in files in parallel */
+  /* Tests independants : executes en parallele, dans un ordre non garanti */
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
+  /* En CI, un test.only oublie fait echouer le run */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
+  /* En CI, deux relances : un test qui passe au retry est signale "flaky" */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  /* En CI : annotations dans GitHub + rapport HTML telechargeable en artefact */
+  reporter: process.env.CI ? [['github'], ['html']] : 'html',
+
   use: {
-    baseURL: 'https://demo.playwright.dev/todomvc/',
+    baseURL: BASE_URL,
+    /* Trace enregistree a la premiere relance, consultable dans le rapport */
+    trace: 'on-first-retry',
   },
 
-  /* Configure projects for major browsers */
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });

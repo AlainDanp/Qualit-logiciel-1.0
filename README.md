@@ -121,3 +121,19 @@ ___
 
 ## Cas de test non automatisés
 
+
+
+## État de la suite ParaBank
+
+Les tests de `tests/demand pret.spec.ts` sont désactivés (`test.skip`) : le site ParaBank est hors service.
+L'inscription d'un client avec un identifiant unique est refusée (« This username already exists »)
+et le service de prêt renvoie « An internal error has occurred and has been logged ».
+Ils seront réactivés dès que le site sera rétabli, en retirant la ligne `test.skip`.
+
+## Lancer la suite
+
+```bash
+npm ci
+npx playwright install chromium
+npx playwright test --project=chromium
+```
