@@ -45,11 +45,23 @@ Pour SauceDemo, le compte utilisé est l'utilisateur standard public du site.
 ```
 .github/workflows/playwright.yml   Workflow CI : installe Chromium, lance la suite, publie le rapport
 playwright.config.ts               Configuration : baseURL SauceDemo, reporter CI, trace au 1er retry
-tests/helpers/saucedemo.ts         Fonctions partagées : lecture des identifiants, connexion
+pages/LoginPage.ts                 Page Object : page de connexion
+pages/InventoryPage.ts             Page Object : liste des produits
+pages/CartPage.ts                  Page Object : panier
+fixtures.ts                        Injecte les Page Objects dans les tests (loginPage, inventoryPage, cartPage)
+utils/identifiants.ts              Lecture des identifiants depuis l'environnement (.env ou secrets CI)
 tests/connexion.spec.ts            Cas de test de la connexion
 tests/panier.spec.ts               Cas de test du panier
 .env.example                       Modèle du fichier .env local
 ```
+
+Les tests importent `test` et `expect` depuis `fixtures.ts` et ne contiennent aucun sélecteur : les locators et les actions sont dans les Page Objects (`pages/`), les assertions restent dans les tests.
+
+### Tests non convertis en Page Objects
+
+| Fichier | Raison |
+|---|---|
+| `tests/demand pret.spec.ts` (ParaBank) | Suite désactivée : le site ParaBank est hors service (voir plus bas). Elle sera convertie en Page Objects lorsqu'elle pourra de nouveau être exécutée et vérifiée par la CI. |
 
 ---
 
