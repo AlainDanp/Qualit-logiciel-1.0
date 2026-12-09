@@ -67,14 +67,14 @@ Le fichier `.github/workflows/playwright.yml` lance la suite sur une machine Ubu
 
 | Ticket | Résumé | Technique | Automatisé | Fichier |
 |---|---|---|---|---|
-| SCRUM-xx | [TC][Login] Connexion réussie avec un utilisateur valide | Partitions d'équivalence | Oui | `connexion.spec.ts` |
-| SCRUM-xx | [TC][Login] Connexion refusée avec un mot de passe incorrect | Partitions d'équivalence | Oui | `connexion.spec.ts` |
-| SCRUM-xx | [TC][Login] Connexion refusée avec des champs vides | Error guessing | Oui | `connexion.spec.ts` |
-| SCRUM-xx | [TC][Login] Accès à la page produits sans être connecté | Error guessing | Oui | `connexion.spec.ts` |
-| SCRUM-xx | [TC][Cart] Un produit ajouté apparaît dans le panier | Transitions d'états | Oui | `panier.spec.ts` |
-| SCRUM-xx | [TC][Cart] Un produit retiré fait disparaître le compteur du panier | Transitions d'états | Oui | `panier.spec.ts` |
+| — | [TC][Login] Connexion réussie avec un utilisateur valide | Partitions d'équivalence | Oui | `connexion.spec.ts` |
+| — | [TC][Login] Connexion refusée avec un mot de passe incorrect | Partitions d'équivalence | Oui | `connexion.spec.ts` |
+| — | [TC][Login] Connexion refusée avec des champs vides | Error guessing | Oui | `connexion.spec.ts` |
+| — | [TC][Login] Accès à la page produits sans être connecté | Error guessing | Oui | `connexion.spec.ts` |
+| — | [TC][Cart] Un produit ajouté apparaît dans le panier | Transitions d'états | Oui | `panier.spec.ts` |
+| — | [TC][Cart] Un produit retiré fait disparaître le compteur du panier | Transitions d'états | Oui | `panier.spec.ts` |
 
-> Remplacer `SCRUM-xx` par les numéros des tickets créés dans JIRA / Xray, ici et en commentaire au-dessus de chaque test.
+> JIRA / Xray n'est plus accessible au groupe : ces cas n'ont pas de numéro de ticket.
 
 ### TC1 - [TC][Login] Connexion réussie avec un utilisateur valide
 **Technique : Partitions d'équivalence** (classe valide)
@@ -145,11 +145,7 @@ Le fichier `.github/workflows/playwright.yml` lance la suite sur une machine Ubu
 
 ## Cas de test non automatisés
 
-| Ticket | Résumé | Raison |
-|---|---|---|
-| SCRUM-xx | *(à compléter)* | *(raison pour laquelle le cas reste manuel)* |
-
-> Lister ici les cas JIRA / Xray jugés non automatisables, avec la raison (par exemple : vérification visuelle subjective, captcha, double authentification). Un cas écarté et justifié vaut mieux qu'un cas contourné.
+Aucun : les 6 cas du plan de test SauceDemo sont automatisés.
 
 ---
 
