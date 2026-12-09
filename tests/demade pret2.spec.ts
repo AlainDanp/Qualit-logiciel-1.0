@@ -7,6 +7,7 @@ import {
     demanderPret,
 } from './helpers/parabank';
 
+
 const MESSAGE_ERREUR = 'An internal error has occurred and has been logged.';
 
 /** Vrai si la page affiche l'erreur interne du service de prets. */
