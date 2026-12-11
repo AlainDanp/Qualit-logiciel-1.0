@@ -12,13 +12,17 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --project=chromium
+      # Cucumber pilote les scenarios (.feature) ; il lance lui-meme Chromium (hooks.ts).
+      - run: npx cucumber-js
         env:
           USER_NAME: ${{ secrets.USER_NAME }}
           USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+      # Rapport HTML Cucumber + traces des scenarios en echec.
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: rapport-cucumber
+          path: |
+            reports/
+            traces/
           retention-days: 30

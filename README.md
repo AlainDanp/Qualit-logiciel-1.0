@@ -7,8 +7,8 @@ ___
 - MOSSAND Thomas
 
 **Site testé :** [SauceDemo](https://www.saucedemo.com/), boutique de démonstration conçue pour l'automatisation de tests.
-**Outil :** Playwright (TypeScript), navigateur Chromium uniquement.
-**Intégration continue :** GitHub Actions, la suite est exécutée à chaque push sur `main`.
+**Approche :** BDD — scénarios Gherkin (`.feature`) exécutés par Cucumber, qui pilote Playwright (TypeScript, Chromium) à travers des Page Objects.
+**Intégration continue :** GitHub Actions, les scénarios sont exécutés à chaque push sur `main`.
 
 ---
 
@@ -18,14 +18,22 @@ ___
 npm ci
 npx playwright install chromium
 cp .env.example .env        # puis renseigner USER_NAME et USER_PASSWORD
-npx playwright test --project=chromium
+npm test                    # = npx cucumber-js : tous les scénarios
 ```
 
-Ouvrir le rapport HTML après une exécution :
+Commandes utiles :
 
 ```bash
-npx playwright show-report
+npx cucumber-js --dry-run                    # vérifie que chaque ligne Gherkin a son step, sans navigateur
+npx cucumber-js features/panier.feature      # une seule fonctionnalité
+npx cucumber-js --tags "@panier"             # une campagne (tag)
+npx cucumber-js --tags "@TC3"                # un seul cas de test
 ```
+
+Après une exécution :
+
+- **Rapport** : `reports/cucumber-report.html`, à ouvrir dans un navigateur (chaque scénario, chaque step, capture jointe en cas d'échec).
+- **Traces** des scénarios en échec : `traces/<scenario>.zip`, à ouvrir avec `npx playwright show-trace traces/<scenario>.zip`.
 
 ### Identifiants
 
@@ -43,50 +51,75 @@ Pour SauceDemo, le compte utilisé est l'utilisateur standard public du site.
 ## Organisation du projet
 
 ```
-.github/workflows/playwright.yml   Workflow CI : installe Chromium, lance la suite, publie le rapport
-playwright.config.ts               Configuration : baseURL SauceDemo, reporter CI, trace au 1er retry
+features/connexion.feature         Scénarios Gherkin de la connexion (TC1 à TC4, dont un Scenario Outline)
+features/panier.feature            Scénarios Gherkin du panier (TC5, TC6)
+features/steps/connexion.steps.ts  Step definitions de la connexion
+features/steps/panier.steps.ts     Step definitions du panier
+features/support/world.ts          World : contexte, page et Page Objects de chaque scénario ; timeout, BASE_URL, .env
+features/support/hooks.ts          Hooks : navigateur, contexte neuf par scénario, trace et capture des échecs
+cucumber.js                        Configuration Cucumber (chargement TypeScript, rapport HTML)
 pages/LoginPage.ts                 Page Object : page de connexion
 pages/InventoryPage.ts             Page Object : liste des produits
 pages/CartPage.ts                  Page Object : panier
-fixtures.ts                        Injecte les Page Objects dans les tests (loginPage, inventoryPage, cartPage)
 utils/identifiants.ts              Lecture des identifiants depuis l'environnement (.env ou secrets CI)
-tests/connexion.spec.ts            Cas de test de la connexion
-tests/panier.spec.ts               Cas de test du panier
+.github/workflows/playwright.yml   Workflow CI : installe Chromium, lance Cucumber, publie rapport et traces
 .env.example                       Modèle du fichier .env local
+playwright.config.ts               Configuration Playwright Test, utilisée seulement par la suite ParaBank désactivée
+tests/demand pret.spec.ts          Suite ParaBank (désactivée, voir plus bas)
 ```
 
-Les tests importent `test` et `expect` depuis `fixtures.ts` et ne contiennent aucun sélecteur : les locators et les actions sont dans les Page Objects (`pages/`), les assertions restent dans les tests.
+Chaque couche ignore les détails de la suivante :
 
-### Tests non convertis en Page Objects
+| Couche | Rôle |
+|---|---|
+| `.feature` | Le métier : ce qui est attendu, en langage courant, sans aucun détail d'interface |
+| Step definitions | La traduction : chaque ligne Gherkin appelle un Page Object ; les assertions sont dans les `Then` ; aucun sélecteur |
+| World + hooks | Un contexte de navigateur et des Page Objects neufs pour chaque scénario : aucun état ne fuit d'un scénario à l'autre |
+| Page Objects | La mécanique : locators déclarés dans le constructeur, actions aux noms métier, aucune assertion |
+
+### Cas non convertis en Gherkin
 
 | Fichier | Raison |
 |---|---|
-| `tests/demand pret.spec.ts` (ParaBank) | Suite désactivée : le site ParaBank est hors service (voir plus bas). Elle sera convertie en Page Objects lorsqu'elle pourra de nouveau être exécutée et vérifiée par la CI. |
+| `tests/demand pret.spec.ts` (ParaBank) | Suite désactivée : le site ParaBank est hors service (voir plus bas). Elle ne peut être ni exécutée ni vérifiée par la CI ; elle sera convertie en scénarios Gherkin lorsque le site sera rétabli. |
 
 ---
 
 ## Intégration continue
 
-Le fichier `.github/workflows/playwright.yml` lance la suite sur une machine Ubuntu neuve à chaque push sur `main`. Il peut aussi être relancé à la main depuis l'onglet Actions (`workflow_dispatch`).
+Le fichier `.github/workflows/playwright.yml` exécute `npx cucumber-js` sur une machine Ubuntu neuve à chaque push sur `main`. Il peut aussi être relancé à la main depuis l'onglet Actions (`workflow_dispatch`).
 
-- La suite tourne sur Chromium uniquement.
-- En CI, un test en échec est relancé jusqu'à deux fois. S'il passe au retry, le rapport le signale comme **flaky** : c'est un défaut à corriger.
-- Le rapport HTML est publié en artefact `playwright-report`, téléchargeable pendant 30 jours. Pour l'ouvrir en local : dézipper, puis `npx playwright show-report ./playwright-report`.
+- Le log du job affiche le nom de chaque scénario exécuté et son résultat.
+- L'artefact `rapport-cucumber`, téléchargeable pendant 30 jours, contient le rapport HTML (`reports/`) et les traces des scénarios en échec (`traces/`).
+- Secrets à déclarer dans le dépôt (Settings → Secrets and variables → Actions) : `USER_NAME` et `USER_PASSWORD`.
 
 ---
 
 ## Cas de test issus de JIRA / Xray
 
-| Ticket | Résumé | Technique | Automatisé | Fichier |
-|---|---|---|---|---|
-| — | [TC][Login] Connexion réussie avec un utilisateur valide | Partitions d'équivalence | Oui | `connexion.spec.ts` |
-| — | [TC][Login] Connexion refusée avec un mot de passe incorrect | Partitions d'équivalence | Oui | `connexion.spec.ts` |
-| — | [TC][Login] Connexion refusée avec des champs vides | Error guessing | Oui | `connexion.spec.ts` |
-| — | [TC][Login] Accès à la page produits sans être connecté | Error guessing | Oui | `connexion.spec.ts` |
-| — | [TC][Cart] Un produit ajouté apparaît dans le panier | Transitions d'états | Oui | `panier.spec.ts` |
-| — | [TC][Cart] Un produit retiré fait disparaître le compteur du panier | Transitions d'états | Oui | `panier.spec.ts` |
+| Cas | Résumé | Technique | Automatisé |
+|---|---|---|---|
+| TC1 | [TC][Login] Connexion réussie avec un utilisateur valide | Partitions d'équivalence | Oui |
+| TC2 | [TC][Login] Connexion refusée avec un mot de passe incorrect | Partitions d'équivalence | Oui |
+| TC3 | [TC][Login] Connexion refusée avec des champs vides | Error guessing | Oui |
+| TC4 | [TC][Login] Accès à la page produits sans être connecté | Error guessing | Oui |
+| TC5 | [TC][Cart] Un produit ajouté apparaît dans le panier | Transitions d'états | Oui |
+| TC6 | [TC][Cart] Un produit retiré fait disparaître le compteur du panier | Transitions d'états | Oui |
 
-> JIRA / Xray n'est plus accessible au groupe : ces cas n'ont pas de numéro de ticket.
+> JIRA / Xray n'est plus accessible au groupe : ces cas n'ont pas de numéro de ticket. Ils sont identifiés par `TC1` à `TC6`, repris en tag dans les fichiers `.feature`.
+
+### Correspondance cas de test ↔ scénario Gherkin
+
+| Cas | Fichier | Tag | Scénario |
+|---|---|---|---|
+| TC1 | `features/connexion.feature` | `@TC1` | Un utilisateur valide accède à la liste des produits |
+| TC2 | `features/connexion.feature` | `@TC2` | Un mot de passe incorrect est refusé avec un message explicite |
+| TC3 | `features/connexion.feature` | `@TC3` | Connexion refusée quand un champ obligatoire est vide *(Scenario Outline, 3 jeux de données)* |
+| TC4 | `features/connexion.feature` | `@TC4` | Le catalogue est réservé aux clients connectés |
+| TC5 | `features/panier.feature` | `@TC5` | Un produit ajouté apparaît dans le panier |
+| TC6 | `features/panier.feature` | `@TC6` | Un produit retiré du panier le laisse vide |
+
+Pour rejouer un cas : `npx cucumber-js --tags "@TC5"`.
 
 ### TC1 - [TC][Login] Connexion réussie avec un utilisateur valide
 **Technique : Partitions d'équivalence** (classe valide)
@@ -169,4 +202,5 @@ Les tests correspondants (`tests/demand pret.spec.ts`) sont **désactivés** ave
 - l'inscription d'un client avec un identifiant unique est refusée (« This username already exists ») ;
 - le service de prêt renvoie « An internal error has occurred and has been logged ».
 
-Ils apparaissent comme « skipped » dans les rapports. Pour les réactiver quand le site sera rétabli, retirer la ligne `test.skip`.
+Ces tests ne sont pas exécutés par la CI, qui lance uniquement Cucumber. Pour les lancer à la main : `npx playwright test --project=chromium` (ils apparaissent comme « skipped »).
+Quand le site sera rétabli : retirer la ligne `test.skip`, vérifier qu'ils passent, puis les convertir en scénarios Gherkin comme la suite SauceDemo.
