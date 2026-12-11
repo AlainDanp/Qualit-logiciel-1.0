@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "cucumber-js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AlainDanp/Qualit-logiciel-1.0.git"
@@ -17,8 +19,10 @@
   },
   "homepage": "https://github.com/AlainDanp/Qualit-logiciel-1.0#readme",
   "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.1",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "tsx": "^4.23.15"
   }
 }
