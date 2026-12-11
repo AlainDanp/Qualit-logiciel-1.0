@@ -1,5 +1,5 @@
 import { Before, After, BeforeAll, AfterAll, Status } from '@cucumber/cucumber';
-import { chromium, Browser } from '@playwright/test';
+import { chromium, selectors, Browser } from '@playwright/test';
 import { CustomWorld, BASE_URL } from './world';
 import { LoginPage } from '../../pages/LoginPage';
 import { InventoryPage } from '../../pages/InventoryPage';
@@ -9,6 +9,9 @@ let browser: Browser;
 
 // Un seul navigateur (Chromium) pour toute l'execution.
 BeforeAll(async function () {
+    // Cucumber ne lit pas playwright.config.ts : on redonne ici a getByTestId
+    // l'attribut data-test utilise par SauceDemo (sinon il cherche data-testid).
+    selectors.setTestIdAttribute('data-test');
     browser = await chromium.launch();
 });
 
