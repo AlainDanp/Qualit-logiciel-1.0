@@ -11,3 +11,7 @@ node_modules/
 
 # Identifiants locaux : jamais dans le depot
 .env
+
+# Rapports et traces Cucumber
+reports/
+traces/
