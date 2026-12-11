@@ -3,13 +3,13 @@ Feature: Connexion au site
   Je veux me connecter avec mon compte
   Afin d'accéder au catalogue des produits
 
-  @TC1 @SCRUM-xx
+  @TC1 
   Scenario: Un utilisateur valide accède à la liste des produits
     Given je suis sur la page de connexion
     When je me connecte avec un identifiant et un mot de passe valides
     Then la liste des produits s'affiche
 
-  @TC2 @SCRUM-xx
+  @TC2 
   Scenario: Un mot de passe incorrect est refusé avec un message explicite
     Given je suis sur la page de connexion
     When je me connecte avec un identifiant valide et un mot de passe incorrect
