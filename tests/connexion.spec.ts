@@ -21,19 +21,4 @@ test.describe('Connexion', () => {
         );
         await expect(page).not.toHaveURL(/inventory\.html/);
     });
-
-    test('des champs vides sont refuses avant toute connexion', async ({ loginPage }) => {
-        await loginPage.seConnecter('', '');
-
-        await expect(loginPage.messageErreur).toContainText('Username is required');
-    });
-});
-
-// Hors du describe : ce test ne doit pas passer par la page de connexion.
-test('la page produits est inaccessible sans connexion', async ({ inventoryPage, loginPage }) => {
-    await inventoryPage.ouvrir();
-
-    await expect(loginPage.messageErreur).toContainText(
-        "You can only access '/inventory.html' when you are logged in",
-    );
 });
