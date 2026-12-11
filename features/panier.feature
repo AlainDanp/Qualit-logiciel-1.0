@@ -1,5 +1,3 @@
-# language: en
-
 Feature: Panier
   En tant que client connecté
   Je veux gérer les articles de mon panier
