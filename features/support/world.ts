@@ -1,9 +1,10 @@
 import * as dotenv from 'dotenv';
 import { World, setWorldConstructor, setDefaultTimeout } from '@cucumber/cucumber';
-import { BrowserContext, Page } from '@playwright/test';
+import { BrowserContext, Page, Request } from '@playwright/test';
 import { LoginPage } from '../../pages/LoginPage';
 import { InventoryPage } from '../../pages/InventoryPage';
 import { CartPage } from '../../pages/CartPage';
+import { FruitsPage } from '../../pages/FruitsPage';
 
 // Cucumber ne lit pas playwright.config.ts : identifiants et URL viennent d'ici.
 // En local, .env (ignore par git) ; en CI, les secrets GitHub.
@@ -24,6 +25,10 @@ export class CustomWorld extends World {
     loginPage!: LoginPage;
     inventoryPage!: InventoryPage;
     cartPage!: CartPage;
+    fruitsPage!: FruitsPage;
+
+    /** Requete GET api/v1/fruits, guettee dans le When avant l'ouverture de la page. */
+    requeteFruits?: Promise<Request>;
 }
 
 setWorldConstructor(CustomWorld);

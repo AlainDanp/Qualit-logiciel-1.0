@@ -4,6 +4,7 @@ import { CustomWorld, BASE_URL } from './world';
 import { LoginPage } from '../../pages/LoginPage';
 import { InventoryPage } from '../../pages/InventoryPage';
 import { CartPage } from '../../pages/CartPage';
+import { FruitsPage } from '../../pages/FruitsPage';
 
 let browser: Browser;
 
@@ -27,6 +28,7 @@ Before(async function (this: CustomWorld) {
     this.loginPage = new LoginPage(this.page);
     this.inventoryPage = new InventoryPage(this.page);
     this.cartPage = new CartPage(this.page);
+    this.fruitsPage = new FruitsPage(this.page);
 });
 
 // Apres chaque scenario : en cas d'echec, trace dans traces/ et capture jointe au rapport.
